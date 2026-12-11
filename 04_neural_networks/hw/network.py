@@ -19,6 +19,19 @@ import torch.nn as nn
 
 class Dropout(nn.Module):
     """See spec.pdf."""
+    def __init__(self, p: float) -> None:
+        super().__init__()
+        if p >= 1 or p < 0:
+            raise ValueError("p is outside the interval")
+
+        self.p = p
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.p > 0 and self.training == True:
+            random_tensor = torch.rand_like(x)
+            return torch.where(random_tensor > self.p, x/(1-self.p), 0)
+        else:
+            return x
 
 
 class MLP(nn.Module):
