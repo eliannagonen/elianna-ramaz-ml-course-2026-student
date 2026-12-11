@@ -26,9 +26,24 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     device: torch.device | str,
 ) -> float:
-    """See spec.pdf."""
-    raise NotImplementedError("Implement train_one_epoch()")
+    model.train()
+    total_loss = 0
+    example_count = 0
 
+    for (x,y) in loader:
+        x = x.to(device)
+        y = y.to(device)
+        
+        optimizer.zero_grad()
+        predictions = model(x)
+        loss = criterion(predictions, y)
+        loss.backward()
+        optimizer.step()
+
+        total_loss += loss.item() * x.size(0)
+        example_count += x.size(0)
+
+    return float(total_loss / example_count)
 
 def validate(
     model: nn.Module,
