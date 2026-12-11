@@ -18,7 +18,6 @@ import torch.nn as nn
 
 
 class Dropout(nn.Module):
-    """See spec.pdf."""
     def __init__(self, p: float) -> None:
         super().__init__()
         if p >= 1 or p < 0:
@@ -35,4 +34,27 @@ class Dropout(nn.Module):
 
 
 class MLP(nn.Module):
-    """See spec.pdf."""
+    def __init__(self, input_dim: int, hidden_dims: list[int], output_dim: int, dropout_p: float = 0.0, use_batchnorm: bool = False) -> None:
+        super().__init__()
+        layers = []
+        layers.append(nn.Flatten())
+
+        previous_dim = input_dim
+        for h in hidden_dims:
+            layers.append(nn.Linear(previous_dim, h))
+            previous_dim = h
+
+            if use_batchnorm == True:
+                layers.append(nn.BatchNorm1d(h))
+            
+            layers.append(nn.ReLU())
+
+            if dropout_p > 0:
+                layers.append(Dropout(p=dropout_p))
+
+        layers.append(nn.Linear(previous_dim, output_dim))
+
+        self.network = nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.network(x)
