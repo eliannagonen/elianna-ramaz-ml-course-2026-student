@@ -26,6 +26,7 @@ def train_one_epoch(
     optimizer: torch.optim.Optimizer,
     device: torch.device | str,
 ) -> float:
+    
     model.train()
     total_loss = 0
     example_count = 0
@@ -51,8 +52,32 @@ def validate(
     criterion: nn.Module,
     device: torch.device | str,
 ) -> tuple[float, float]:
-    """See spec.pdf."""
-    raise NotImplementedError("Implement validate()")
+
+    model.eval()
+    total_loss = 0
+    total_correct = 0
+    total_samples = 0
+
+    with torch.no_grad():
+        for (x,y) in loader:
+            x = x.to(device)
+            y = y.to(device)
+
+            predictions = model(x)
+            loss = criterion(predictions, y)
+
+            predicted_class = torch.argmax(predictions, dim=1)
+            total_loss += (loss * y.shape[0]).item()
+            total_correct += (predicted_class == y).sum().item()
+            total_samples += y.shape[0]
+    
+    if total_samples == 0:
+        return 0.0, 0.0
+    
+    avg_loss = total_loss / total_samples
+    accuracy = total_correct / total_samples
+
+    return float(avg_loss), float(accuracy)
 
 
 def train(
