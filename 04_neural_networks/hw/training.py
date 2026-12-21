@@ -92,4 +92,31 @@ def train(
     scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
 ) -> dict:
     """See spec.pdf."""
-    raise NotImplementedError("Implement train()")
+    history = {"train_loss": [], "val_loss": [], "val_acc": [], "best_epoch": 0}
+    best_loss = float("inf")
+    saved = copy.deepcopy(model.state_dict())
+    epochs_since_improvement = 0 
+
+    for epoch in range(max_epochs):
+        loss = train_one_epoch(model, train_loader, criterion, optimizer, device)
+        history['train_loss'].append(loss)
+
+        avg_loss, accuracy = validate(model, val_loader, criterion, device)
+        history['val_loss'].append(avg_loss)
+        history['val_acc'].append(accuracy)
+
+        if scheduler is not None:
+            scheduler.step()
+
+        if avg_loss < best_loss:
+            best_loss = avg_loss
+            saved = copy.deepcopy(model.state_dict())
+            history['best_epoch'] = epoch
+            epochs_since_improvement = 0
+        else:
+            epochs_since_improvement += 1
+            if epochs_since_improvement >= patience:
+                break
+
+        
+        
