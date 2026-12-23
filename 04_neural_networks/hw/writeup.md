@@ -88,7 +88,9 @@ checkpoint).
 2. **Concept:** why does dropout have that effect? Explain it in terms of what
    dropout does to the network on each training step.
 
-[your answer here]
+  (i) The baseline config has the lower training loss in all 5 epochs. The epoch 5 values are: baseline=0.519, dropout_schedule=0.607.
+
+  (ii) Dropout randomly sets outputs to zero, so the network has fewer neurons to work with and has to learn to make predictions with missing data. The network has fewer active outputs available on each training step, making the prediction task harder and generally increasing training loss. 
 
 **b)** Use the summary rows `best_val_loss`, `final_val_loss`, `best_val_acc`,
 and `final_val_acc`. Every run trained all 40 epochs, but `train` hands back the
@@ -101,7 +103,13 @@ checkpoint from the epoch with the lowest validation loss.
 3. **Concept:** how can a model get worse in one of these measures while barely
    moving in the other?
 
-[your answer here]
+  (i) 
+Baseline configuration: best_val_loss = 0.5197, final_val_loss = 0.7875, best_val_acc = 0.8234, final_val_acc = 0.8264. 
+Dropout configuration: best_val_loss = 0.4909, final_val_loss = 0.5064, best_val_acc = 0.8304, final_val_acc = 0.8308.
+
+  (ii) Loss shows more damage from training too long because validation loss increases much more between the best checkpoint and the final epoch than accuracy changes. The baseline configuration suffers more: its validation loss increases by 0.268, compared with only 0.016 for dropout_schedule. 
+
+  (iii) Accuracy depends on the model predicting the correct class, but the loss depends on how confident the model is in its prediction. For example, a model might still predict the correct class but become much less confident in that prediction. Its accuracy stays the same, but its loss increases.
 
 ---
 
@@ -122,7 +130,11 @@ proof.)
 2. Do the two ranges overlap?
 3. Is the difference between the configurations real, or inside the noise?
 
-[your answer here]
+  (i) Baseline config: min=0.7481, max=0.7807. Dropout config: min=0.2975, max=0.3191.
+
+  (ii) No, they don't overlap.
+
+  (iii) The difference between the configurations is larger than the seed-to-seed variation, which suggests that the smaller gen_gap with dropout_schedule is a real effect rather than just random chance.
 
 **b)** Apply the rule to the `test_acc` rows.
 
@@ -133,7 +145,11 @@ proof.)
    unjustified? If they do **not** overlap in your run: say so, then answer
    items 1-3 again for the metric whose two ranges overlap the most.
 
-[your answer here]
+  (i) Baseline config: min=0.8110, max=0.8223. Dropout config: min=0.8203, max=0.8245.
+
+  (ii) Yes, they overlap from 0.8203-0.8223. 
+
+  (iii) If I had only run seed 0, I would compare baseline test accuracy (0.8110) with dropout test accuracy (0.8245). I would conclude that dropout_schedule has higher test accuracy. However, this would be unjustified because the ranges overlap, meaning the observed difference could be due to random seed variation instead of a consistent improvement.
 
 ---
 
@@ -149,7 +165,11 @@ the mask, including during validation.
 2. What effect on accuracy would you usually expect?
 3. Could one particular evaluation still give the same or higher accuracy? Why?
 
-[your answer here]
+  (i) The dropout might not zero the same neuron output each time, so the same input can produce different predictions on two validation runs, making evaluation inconsistent. 
+
+  (ii) The model would be evaluated with randomly disabled neurons, even though it was trained to use the full network during evaluation. This would usually reduce accuracy and make predictions less reliable. 
+
+  (iii) Yes, it could occasionally result in a better prediction for a particular example, so one evaluation could coincidentally have the same or higher accuracy.
 
 **b)** Consider an `MLP` built with `use_batchnorm=True` (not one of the
 ablation configs, but your `MLP` supports it). Your `validate` calls
@@ -160,7 +180,9 @@ model were still in training mode while validating.
    does it use in eval mode?
 2. Why does that change the numbers you would see?
 
-[your answer here]
+  (i) In training mode, batch norm calculates the mean and variance using the current mini-batch. In evaluation mode, it uses running averages of the mean and variance accumulated during training. 
+
+  (ii) If validation happens in training mode, each example is normalized using statistics from its current batch. Therefore, the same example could be normalized differently depending on which other examples are in its batch, changing the model's predictions and the validation results.
 
 ---
 
@@ -182,8 +204,16 @@ order. For each priority:
 
 **Priority 1:**
 
-[your answer here]
+  (i) I would try to shrink the gap by increasing the dropout from 0.3 to 0.4. 
+  
+  (ii) 
+  
+  (iii) 
 
 **Priority 2:**
 
-[your answer here]
+  (i) 
+  
+  (ii) 
+  
+  (iii) 
