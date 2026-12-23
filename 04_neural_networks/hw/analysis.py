@@ -49,14 +49,50 @@ def load_fashion_mnist(
     data_dir: str = "./data",
 ) -> tuple[DataLoader, DataLoader, DataLoader]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement load_fashion_mnist()")
+    images, labels = load_raw_fashion_mnist(data_dir)
+
+    images = images.unsqueeze(1)
+    images = images / 255.0
+    images = (images - 0.2860) / (0.3530)
+    labels = labels.long()
+
+    dataset = torch.utils.data.TensorDataset(images, labels)
+
+    N = len(dataset)
+    n_train = int(0.8 * N)
+    n_val = int(0.1 * N)
+    n_test = N - n_train - n_val
+
+    generator = torch.Generator().manual_seed(42)
+
+    train_set, val_set, test_set = torch.utils.data.random_split(dataset, (n_train, n_val, n_test), generator=generator)
+
+    train_loader = DataLoader(train_set, shuffle=True, batch_size=batch_size, num_workers=0)
+    val_loader = DataLoader(val_set, shuffle=False, batch_size=batch_size, num_workers=0)
+    test_loader = DataLoader(test_set, shuffle=False, batch_size=batch_size, num_workers=0)
+
+    return train_loader, val_loader, test_loader
 
 
 def build_model(
     config: str,
 ) -> tuple[nn.Module, torch.optim.Optimizer, torch.optim.lr_scheduler.LRScheduler | None]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement build_model()")
+
+    if config == "baseline":
+        model = MLP(input_dim=INPUT_DIM, hidden_dims=HIDDEN_DIMS, output_dim=OUTPUT_DIM)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.02, momentum=0.9)
+        scheduler = None
+        
+    elif config == "dropout_schedule":
+        model = MLP(input_dim=INPUT_DIM, hidden_dims=HIDDEN_DIMS, output_dim=OUTPUT_DIM, dropout_p=0.3)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.02, momentum=0.9)
+        scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.5)
+
+    else:
+        raise ValueError("Unknown config")
+
+    return (model, optimizer, scheduler)
 
 
 # ════════════════════════════════════════════════════════════════════════════════

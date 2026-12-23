@@ -118,5 +118,7 @@ def train(
             if epochs_since_improvement >= patience:
                 break
 
+    model.load_state_dict(saved)
+    return history
         
         
