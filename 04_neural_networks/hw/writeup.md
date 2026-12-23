@@ -44,9 +44,9 @@ Fill in this table from the **summary** section of `ablation_table.txt` (read th
 `mean` or `spread` column of the named row):
 
 | Config | test_acc mean | test_acc spread | final_val_acc mean | gen_gap mean |
-|---|---:|---:|---:|---:|
-| baseline | | | | |
-| dropout_schedule | | | | |
+|---:|---:|---:|---:|---:|
+| baseline | 0.815| 0.0113| 0.8264| 0.7597|
+| dropout_schedule | 0.8227| 0.0042| 0.8308| 0.3099|
 
 **a)** Look at `gen_gap` and at the loss curves in `ablation_curves.png`.
 
@@ -58,7 +58,11 @@ Fill in this table from the **summary** section of `ablation_table.txt` (read th
    switched **on**, while validation loss is measured with it off. Does that make
    its gap look larger or smaller than its true generalization gap? Say why.
 
-[your answer here]
+  (i) The dropout_schedule configuration has a smaller gen_gap (mean = 0.3099) than the baseline configuration (mean = 0.7597).
+  
+  (ii) A large gap means the model performs really well on the training data, but not as well on new data, which is evidence of overfitting.
+
+  (iii) Training is much more difficult because dropout disables certain neurons in the network, so the training loss increases. Since gen_gap is the (validation loss) - (training loss), a bigger training loss creates a smaller gap than its true generalization gap (if both training and validation were under the same conditions). 
 
 **b)** Look at `best_val_acc` (the validation accuracy of the restored
 checkpoint).
@@ -69,7 +73,9 @@ checkpoint).
    different configurations, and describe a made-up configuration that would win
    on one and lose on the other.
 
-[your answer here]
+  (i) The dropout_schedule configuration has a higher mean best_val_acc (mean = 0.8304) than the baseline configuration (mean = 0.8234). The same config with the higher mean best_val_acc (the dropout config) is the same one with the smaller gen_gap. 
+  
+  (ii) A model can have a small gap because it performs similarly on training and validation data, even if both losses are relatively high. Another model could have a larger gap but still achieve higher accuracy. For example, Model A could have training loss = 0.40 and validation loss = 0.45. Its gap is only 0.05, but its accuracy is 75%. On the other hand, Model B could have training loss = 0.10 and validation loss = 0.60. Its gap is 0.50, but its accuracy is 85%. Model A has the smallest gap, but Model B has the highest accuracy. 
 
 ---
 
