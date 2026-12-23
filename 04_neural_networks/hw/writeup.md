@@ -204,16 +204,16 @@ order. For each priority:
 
 **Priority 1:**
 
-  (i) I would try to shrink the gap by increasing the dropout from 0.3 to 0.4. 
+  (i) I would increase the dropout rate from 0.3 to 0.4.
+
+  (ii) The dropout_schedule configuration had a much smaller generalization gap (0.310) than the baseline (0.760), suggesting that dropout helps reduce overfitting.
   
-  (ii) 
-  
-  (iii) 
+  (iii)  Since there is still a generalization gap of 0.310, increasing dropout slightly to 0.4 seems like a reasonable next step to see if it can reduce the gap further without making it too difficult for the model to learn.
 
 **Priority 2:**
 
-  (i) 
+  (i) I would reduce the number of neurons in the hidden layers.
   
-  (ii) 
+  (ii) Even with dropout, the model still has a generalization gap of 0.310, suggesting that reducing the model's complexity might help it generalize better.
   
-  (iii) 
+  (iii) A smaller network would have fewer parameters and less capacity to memorize the training data, which could help reduce overfitting.
