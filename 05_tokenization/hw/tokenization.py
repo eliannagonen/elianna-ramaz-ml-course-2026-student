@@ -33,7 +33,15 @@ UNK_TOKEN = "<unk>"
 
 def tokenize(text: str) -> list[str]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement tokenize()")
+    text = text.lower()
+    keep = ""
+    
+    for ch in text:
+        if ch not in string.punctuation:
+            keep += ch
+
+    return keep.split()
+
 
 
 def build_vocabulary(
