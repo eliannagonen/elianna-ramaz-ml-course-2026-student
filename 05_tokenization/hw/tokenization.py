@@ -35,7 +35,7 @@ def tokenize(text: str) -> list[str]:
     """See spec.pdf."""
     text = text.lower()
     keep = ""
-    
+
     for ch in text:
         if ch not in string.punctuation:
             keep += ch
@@ -49,9 +49,15 @@ def build_vocabulary(
     max_size: int,
 ) -> tuple[dict[str, int], dict[int, str]]:
     """See spec.pdf."""
-    raise NotImplementedError("Implement build_vocabulary()")
-
-
+    log = {}
+    for tokens in token_lists:
+        for word in tokens:
+            if word not in log:
+                log[word] = 1
+            else:
+                log[word] += 1
+  
+    
 def texts_to_indices(
     token_lists: list[list[str]],
     word_to_idx: dict[str, int],
